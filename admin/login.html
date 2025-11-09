@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head><title>Admin Login</title></head>
+<body>
+  <h2>Admin Login</h2>
+  <input type="text" id="username" placeholder="Username"><br><br>
+  <input type="password" id="password" placeholder="Password"><br><br>
+  <button onclick="adminLogin()">Login</button>
+  <p id="msg"></p>
+
+  <script>
+    async function adminLogin() {
+      const res = await fetch("http://localhost/SMARTRECYCLE/api/admin/login.php", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          username: document.getElementById("username").value,
+          password: document.getElementById("password").value
+        })
+      });
+      const data = await res.json();
+      document.getElementById("msg").innerText = data.message;
+      if (data.status === "success") {
+        localStorage.setItem("admin", JSON.stringify(data.admin));
+        window.location.href = "scan.html";
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+
+<h2 id="welcome"></h2>
+<h3>Total Points: <span id="points">Loading...</span></h3>
+
+<br>
+<button onclick="goQR()">📌 View My QR</button><br><br>
+<button onclick="goHistory()">📜 View Submission History</button><br><br>
+<button onclick="logout()">🚪 Logout</button>
+
+<script>
+// ✅ 1. Get logged-in user
+const user = JSON.parse(localStorage.getItem("user"));
+if (!user) {
+  window.location.href = "login.html";
+}
+
+// ✅ 2. Show welcome message
+document.getElementById("welcome").innerText = "Welcome, " + user.name;
+
+// ✅ 3. Fetch latest profile from backend (live points refresh)
+async function loadPoints() {
+  const res = await fetch(`http://localhost/SMARTRECYCLE/api/users/get_profile.php?uid=${user.uid}`);
+  const data = await res.json();
+
+  console.log("Profile API:", data); // debug log (safe to remove later)
+
+  if (data.status === "success") {
+    const updatedUser = data.data;
+    document.getElementById("points").innerText = updatedUser.total_points;
+
+    // ✅ Update localStorage so all pages use the latest value
+    localStorage.setItem("user", JSON.stringify(updatedUser));
+  } else {
+    document.getElementById("points").innerText = "0";
+  }
+}
+loadPoints();
+
+// ✅ 4. Navigation buttons
+function goQR() { window.location.href = "qr.html"; }
+function goHistory() { window.location.href = "history.html"; }
+function logout() {
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>

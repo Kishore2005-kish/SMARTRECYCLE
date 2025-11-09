@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Admin — Scan QR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- html5-qrcode -->
+  <script src="https://unpkg.com/html5-qrcode" defer></script>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 20px; }
+    .bar { display:flex; gap:10px; align-items:center; margin-bottom:12px; }
+    #status { font-weight:600; }
+    #scanner { width: 320px; max-width: 100%; }
+    .btn { padding: 8px 12px; border: 1px solid #222; background:#fff; cursor:pointer; }
+    .btn.primary { background:#111; color:#fff; }
+    .card { border:1px solid #ddd; padding:12px; margin-top:12px; border-radius:8px;}
+    #userBox { display:none; }
+    code { background:#f6f6f6; padding:2px 6px; border-radius:4px;}
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <h2 style="margin:0">Scan User QR</h2>
+    <span id="status">ready</span>
+    <span style="flex:1"></span>
+    <button class="btn" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="card">
+    <div id="scanner"></div>
+    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn primary" id="startBtn">Start Camera</button>
+      <button class="btn" id="stopBtn" disabled>Stop</button>
+      <button class="btn" onclick="back()">Back</button>
+    </div>
+    <p style="margin-top:8px;">Tip: QR should contain just the user <strong>UID</strong> (plain text).</p>
+  </div>
+
+  <div id="userBox" class="card">
+    <h3 style="margin:0 0 6px">User</h3>
+    <div id="userInfo"></div>
+    <div style="margin-top:10px;">
+      <button class="btn primary" onclick="goAddPoints()">Add Points</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <strong>Manual fallback</strong>
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      <input id="manualUid" placeholder="Paste UID here" style="flex:1; padding:8px; border:1px solid #ccc; border-radius:6px;">
+      <button class="btn" onclick="lookupManual()">Lookup</button>
+    </div>
+  </div>
+
+<script>
+const API_BASE = "http://localhost/SMARTRECYCLE/api";
+let html5QrCode = null;
+let scanning = false;
+let lastDecoded = null;
+
+// guard: require admin login
+const admin = JSON.parse(localStorage.getItem("admin"));
+if (!admin) window.location.href = "login.html";
+
+const statusEl = document.getElementById("status");
+const userBox = document.getElementById("userBox");
+const userInfo = document.getElementById("userInfo");
+const startBtn = document.getElementById("startBtn");
+const stopBtn  = document.getElementById("stopBtn");
+
+function setStatus(msg) { statusEl.textContent = msg; }
+
+async function startScanner() {
+  if (scanning) return;
+  try {
+    setStatus("requesting camera…");
+    html5QrCode = new Html5Qrcode("scanner");
+    await html5QrCode.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 250, height: 250 } },
+      onScanSuccess,
+      onScanFailure
+    );
+    scanning = true;
+    startBtn.disabled = true;
+    stopBtn.disabled = false;
+    setStatus("scanning…");
+  } catch (e) {
+    console.error(e);
+    setStatus("camera error");
+    alert("Failed to start camera. On mobile, use HTTPS or allow camera permission.");
+  }
+}
+
+async function stopScanner() {
+  if (!scanning || !html5QrCode) return;
+  await html5QrCode.stop();
+  await html5QrCode.clear();
+  scanning = false;
+  startBtn.disabled = false;
+  stopBtn.disabled = true;
+  setStatus("stopped");
+}
+
+function onScanFailure(err) {
+  // ignore noisy frames
+}
+
+async function onScanSuccess(decodedText) {
+  if (!decodedText) return;
+  if (decodedText === lastDecoded) return; // avoid duplicate rapid hits
+  lastDecoded = decodedText;
+  setStatus("scanned");
+  await stopScanner();
+  fetchUserByUid(decodedText.trim());
+}
+
+async function fetchUserByUid(uid) {
+  try {
+    setStatus("fetching user…");
+    const res = await fetch(`${API_BASE}/admin/get_user_by_uid.php?uid=${encodeURIComponent(uid)}`);
+    const data = await res.json();
+    if (data.status !== "success") {
+      setStatus("user not found");
+      alert(data.message || "User not found");
+      userBox.style.display = "none";
+      return;
+    }
+    renderUser(data.user);
+    // store for next page
+    sessionStorage.setItem("scannedUser", JSON.stringify(data.user));
+    setStatus("ready");
+  } catch (e) {
+    console.error(e);
+    setStatus("network error");
+    alert("Network error while fetching user.");
+  }
+}
+
+function renderUser(user) {
+  userBox.style.display = "block";
+  userInfo.innerHTML = `
+    <div><strong>Name:</strong> ${escapeHtml(user.name)}</div>
+    <div><strong>Email:</strong> ${escapeHtml(user.email)}</div>
+    <div><strong>Phone:</strong> ${escapeHtml(user.phone || "-")}</div>
+    <div><strong>UID:</strong> <code>${escapeHtml(user.uid)}</code></div>
+    <div><strong>Total Points:</strong> ${user.total_points}</div>
+  `;
+}
+
+function goAddPoints() {
+  // next page will read sessionStorage.scannedUser
+  window.location.href = "add_points.html";
+}
+
+function lookupManual() {
+  const uid = document.getElementById("manualUid").value.trim();
+  if (!uid) { alert("Enter UID"); return; }
+  fetchUserByUid(uid);
+}
+
+function back() { window.location.href = "login.html"; }
+function logout() { localStorage.removeItem("admin"); window.location.href = "login.html"; }
+
+// simple escape
+function escapeHtml(s){ return String(s).replace(/[&<>"'`=\/]/g, t=>({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;","/":"&#47;","`":"&#96;","=":"&#61;" }[t])); }
+
+// wire buttons
+document.getElementById("startBtn").addEventListener("click", startScanner);
+document.getElementById("stopBtn").addEventListener("click", stopScanner);
+
+// auto-start on desktop; on mobile you might prefer manual start
+startScanner();
+</script>
+</body>
+</html>

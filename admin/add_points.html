@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Add Points</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+
+<h2>Add Points</h2>
+
+<div id="userBox"></div>
+<br>
+
+<select id="category"></select><br><br>
+<input type="number" id="weight" placeholder="Weight (kg)" step="0.1" min="0.1"><br><br>
+
+<button onclick="submitPoints()">✅ Confirm & Add Points</button>
+<p id="msg" style="color:red"></p>
+<br>
+<button onclick="back()">⬅ Cancel</button>
+
+<script>
+// ✅ Ensure admin is logged in
+const admin = JSON.parse(localStorage.getItem("admin"));
+if (!admin) window.location.href = "login.html";
+
+// ✅ Ensure scanned user exists
+const user = JSON.parse(sessionStorage.getItem("scannedUser"));
+if (!user) window.location.href = "scan.html";
+
+// ✅ Show user info
+document.getElementById("userBox").innerHTML = `
+  <strong>User:</strong> ${user.name} <br>
+  <strong>Email:</strong> ${user.email} <br>
+  <strong>UID:</strong> ${user.uid} <br>
+  <strong>Current Points:</strong> ${user.total_points}
+`;
+
+// ✅ Load trash categories
+async function loadCategories() {
+  const res = await fetch("http://localhost/SMARTRECYCLE/api/admin/get_categories.php");
+  const data = await res.json();
+  const sel = document.getElementById("category");
+
+  sel.innerHTML = `<option value="">-- Select Category --</option>`;
+  data.forEach(c => {
+    sel.innerHTML += `<option value="${c.id}">${c.name} (${c.points_per_kg} pts/kg)</option>`;
+  });
+}
+loadCategories();
+
+// ✅ Confirm + Add Points
+async function submitPoints() {
+  const categoryId = document.getElementById("category").value;
+  const weight = document.getElementById("weight").value;
+
+  if (!categoryId || !weight) {
+    alert("⚠ Please choose a category AND enter weight");
+    return;
+  }
+
+  const res = await fetch("http://localhost/SMARTRECYCLE/api/admin/add_submissions.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      admin_id: admin.id,
+      user_id: user.id,
+      category_id: categoryId,
+      weight: weight
+    })
+  });
+
+  let data;
+  try {
+    data = await res.json();
+  } catch (e) {
+    console.error("Invalid JSON returned by backend");
+    alert("❌ Server returned invalid response");
+    return;
+  }
+
+  console.log("API Response:", data);
+
+  if (data.status === "success") {
+    alert(`✅ ${data.points_awarded} points added successfully!`);
+    sessionStorage.removeItem("scannedUser"); // clear old data
+    window.location.href = "scan.html";
+  } else {
+    alert("❌ " + data.message);
+  }
+}
+
+// ✅ Back button
+function back() {
+  window.location.href = "scan.html";
+}
+</script>
+
+</body>
+</html>

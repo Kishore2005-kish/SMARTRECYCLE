@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My QR Code</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<h2>My QR Code</h2>
+
+<div id="qrcode"></div>
+<br>
+<p>Your UID: <span id="uid"></span></p>
+
+<button onclick="back()">Back to Dashboard</button>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+if (!user) {
+  window.location.href = "login.html";
+}
+
+document.getElementById("uid").innerText = user.uid;
+
+// Create QR code
+new QRCode(document.getElementById("qrcode"), {
+  text: user.uid,
+  width: 200,
+  height: 200
+});
+
+function back() {
+  window.location.href = "dashboard.html";
+}
+</script>
+
+</body>
+</html>

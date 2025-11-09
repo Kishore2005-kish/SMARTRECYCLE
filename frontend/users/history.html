@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Submission History</title>
+</head>
+<body>
+
+<h2>My Submission History</h2>
+
+<table border="1" cellpadding="8" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Category</th>
+      <th>Weight (kg)</th>
+      <th>Points Earned</th>
+    </tr>
+  </thead>
+  <tbody id="historyBody"></tbody>
+</table>
+
+<br>
+<button onclick="back()">Back to Dashboard</button>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+if (!user) window.location.href = "login.html";
+
+async function loadHistory() {
+  const res = await fetch("http://localhost/SMARTRECYCLE/api/users/get_history.php?uid=" + user.uid);
+  const data = await res.json();
+
+  if (data.status === "success") {
+    const tbody = document.getElementById("historyBody");
+    tbody.innerHTML = "";
+    if (data.data.length === 0) {
+      tbody.innerHTML = "<tr><td colspan='4'>No submissions yet</td></tr>";
+      return;
+    }
+
+    data.data.forEach(row => {
+      tbody.innerHTML += `
+        <tr>
+          <td>${new Date(row.created_at).toLocaleString()}</td>
+          <td>${row.category}</td>
+          <td>${row.weight_kg}</td>
+          <td>${row.points_awarded}</td>
+        </tr>
+      `;
+    });
+  }
+}
+loadHistory();
+
+function back() {
+  window.location.href = "dashboard.html";
+}
+</script>
+
+</body>
+</html>
