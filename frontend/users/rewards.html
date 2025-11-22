@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rewards & Redeem - SmartRecycle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            max-width: 1200px;
+            margin: 0 auto 30px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2d3748;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+            background: white;
+        }
+
+        .title-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: slideDown 0.6s ease-out 0.2s both;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+
+        .page-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .points-display {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .points-label {
+            opacity: 0.9;
+            font-size: 14px;
+            margin-right: 8px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out both;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.3s; }
+        .card:nth-child(2) { animation-delay: 0.4s; }
+        .card:nth-child(3) { animation-delay: 0.5s; }
+        .card:nth-child(4) { animation-delay: 0.6s; }
+        .card:nth-child(5) { animation-delay: 0.7s; }
+        .card:nth-child(6) { animation-delay: 0.8s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover .card-image {
+            transform: scale(1.05);
+        }
+
+        .card-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            font-size: 14px;
+            color: #718096;
+            line-height: 1.5;
+            flex: 1;
+            margin-bottom: 12px;
+        }
+
+        .card-points {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .redeem-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .redeem-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .redeem-btn.enabled {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+        }
+
+        .redeem-btn.enabled:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(72, 187, 120, 0.4);
+        }
+
+        .redeem-btn.enabled:hover::before {
+            left: 100%;
+        }
+
+        .redeem-btn.enabled:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .redeem-btn.disabled {
+            background: #e2e8f0;
+            color: #a0aec0;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+            font-size: 18px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state-text {
+            font-size: 18px;
+            color: #718096;
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 24px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+            }
+
+            .nav-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="nav-buttons">
+        <button class="nav-btn" onclick="goBack()">
+            <span>⬅</span>
+            <span>Back to Dashboard</span>
+        </button>
+        <button class="nav-btn" onclick="goHistory()">
+            <span>🏅</span>
+            <span>My Redeemed Rewards</span>
+        </button>
+    </div>
+
+    <div class="title-section">
+        <div class="page-icon">🎁</div>
+        <h2 class="page-title">Rewards & Redeem</h2>
+        <div class="points-display">
+            <span class="points-label">Your Points:</span>
+            <span id="totalPoints">...</span>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div id="rewardsContainer" class="grid">
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Loading rewards...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+
+// ---------------- SETTINGS ----------------
+const BASE = "http://localhost/SMARTRECYCLE";
+
+// Check login
+const user = JSON.parse(localStorage.getItem("user"));
+if (!user) {
+    alert("Login first.");
+    window.location.href = "login.html";
+}
+
+// Navigation
+function goBack() {
+    window.location.href = "dashboard.html";
+}
+
+function goHistory() {
+    window.location.href = "redemption_history.html";
+}
+
+// ---------------- LOAD USER POINTS ----------------
+async function loadUserPoints() {
+    const res = await fetch(`${BASE}/api/users/get_profile.php?uid=${user.uid}`);
+    const data = await res.json();
+
+    console.log("Profile API:", data);
+
+    if (data.status === "success") {
+        const profile = data.data;
+        document.getElementById("totalPoints").textContent = profile.total_points;
+
+        const updated = { ...user, total_points: profile.total_points };
+        localStorage.setItem("user", JSON.stringify(updated));
+
+        return profile.total_points;
+    }
+
+    return 0;
+}
+
+// ---------------- LOAD REWARDS ----------------
+async function loadRewards() {
+    const res = await fetch(`${BASE}/api/users/get_rewards.php`);
+    const data = await res.json();
+
+    console.log("Rewards API:", data);
+
+    if (data.status !== "success") {
+        alert("Failed to load rewards.");
+        return [];
+    }
+
+    return data.rewards;
+}
+
+// ---------------- REDEEM REWARD ----------------
+async function redeemReward(id, name, points) {
+    if (!confirm(`Redeem "${name}" for ${points} points?`)) return;
+
+    const res = await fetch(`${BASE}/api/users/redeem_rewards.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ uid: user.uid, reward_id: id })
+    });
+
+    const data = await res.json();
+    console.log("Redeem API:", data);
+
+    if (data.status === "success") {
+        alert("Redeemed successfully!");
+        loadScreen();
+    } else {
+        alert(data.message);
+    }
+}
+
+// ---------------- RENDER FULL PAGE ----------------
+async function loadScreen() {
+    const container = document.getElementById("rewardsContainer");
+    
+    try {
+        const points = await loadUserPoints();
+        const rewards = await loadRewards();
+
+        container.innerHTML = "";
+
+        if (rewards.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">🎁</div>
+                    <div class="empty-state-text">No rewards available at the moment</div>
+                </div>
+            `;
+            return;
+        }
+
+        rewards.forEach((r, index) => {
+            const can = points >= r.points_required;
+
+            const card = document.createElement("div");
+            card.className = "card";
+            card.style.animationDelay = `${0.3 + index * 0.1}s`;
+
+            card.innerHTML = `
+                <img src="${r.image}" alt="${r.name}" class="card-image">
+                <div class="card-body">
+                    <div class="card-title">${r.name}</div>
+                    <div class="card-desc">${r.description}</div>
+                    <div class="card-points">✨ ${r.points_required} points</div>
+                </div>
+            `;
+
+            const btn = document.createElement("button");
+            btn.className = "redeem-btn " + (can ? "enabled" : "disabled");
+            btn.innerText = can ? "🎉 Redeem Now" : "🔒 Not Enough Points";
+
+            if (can) {
+                btn.onclick = () => redeemReward(r.id, r.name, r.points_required);
+            }
+
+            card.querySelector('.card-body').appendChild(btn);
+            container.appendChild(card);
+        });
+
+    } catch (err) {
+        console.error(err);
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state-icon">⚠️</div>
+                <div class="empty-state-text">Failed to load rewards. Please try again.</div>
+            </div>
+        `;
+    }
+}
+
+loadScreen();
+
+</script>
+
+</body>
+</html>

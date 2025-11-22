@@ -1,176 +1,597 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>Admin — Scan QR</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scan User QR - Admin Panel</title>
+  
   <!-- html5-qrcode -->
   <script src="https://unpkg.com/html5-qrcode" defer></script>
+
   <style>
-    body { font-family: system-ui, Arial, sans-serif; margin: 20px; }
-    .bar { display:flex; gap:10px; align-items:center; margin-bottom:12px; }
-    #status { font-weight:600; }
-    #scanner { width: 320px; max-width: 100%; }
-    .btn { padding: 8px 12px; border: 1px solid #222; background:#fff; cursor:pointer; }
-    .btn.primary { background:#111; color:#fff; }
-    .card { border:1px solid #ddd; padding:12px; margin-top:12px; border-radius:8px;}
-    #userBox { display:none; }
-    code { background:#f6f6f6; padding:2px 6px; border-radius:4px;}
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .header {
+      max-width: 800px;
+      margin: 0 auto 30px;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .page-icon {
+      font-size: 40px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .title-text h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 4px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: capitalize;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .status-ready { background: #d1fae5; color: #065f46; }
+    .status-scanning { background: #dbeafe; color: #1e40af; }
+    .status-stopped { background: #e2e8f0; color: #475569; }
+    .status-error { background: #fee2e2; color: #991b1b; }
+    .status-fetching { background: #fef3c7; color: #92400e; }
+
+    .nav-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      animation: slideUp 0.6s ease-out both;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.2s; }
+    .card:nth-child(2) { animation-delay: 0.3s; }
+    .card:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a202c;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-icon {
+      font-size: 24px;
+    }
+
+    #scanner {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .scanner-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: 2px solid #e2e8f0;
+      background: white;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #2d3748;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+      color: white;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 16px rgba(72, 187, 120, 0.4);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #f56565 0%, #c53030 100%);
+      color: white;
+      border-color: transparent;
+    }
+
+    .btn-danger:hover {
+      box-shadow: 0 6px 16px rgba(245, 101, 101, 0.4);
+    }
+
+    .tip {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(102, 126, 234, 0.1);
+      border-left: 4px solid #667eea;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #4a5568;
+    }
+
+    .user-info-grid {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      font-weight: 600;
+      color: #4a5568;
+      font-size: 13px;
+    }
+
+    .info-value {
+      color: #2d3748;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .uid-code {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #667eea;
+      font-weight: 600;
+    }
+
+    .points-display {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .manual-input-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .manual-input {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    .manual-input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 15px;
+      }
+
+      .top-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .btn-group {
+        width: 100%;
+      }
+
+      .btn {
+        flex: 1;
+      }
+
+      .manual-input-group {
+        flex-direction: column;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="bar">
-    <h2 style="margin:0">Scan User QR</h2>
-    <span id="status">ready</span>
-    <span style="flex:1"></span>
-    <button class="btn" onclick="logout()">Logout</button>
-  </div>
 
+<!-- ■■■ HEADER ■■■ -->
+<div class="header">
+  <div class="top-bar">
+    <div class="title-group">
+      <div class="page-icon">📸</div>
+      <div class="title-text">
+        <h2>Scan User QR Code</h2>
+        <span id="status" class="status-badge status-ready">Ready</span>
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="nav-btn" onclick="openRedemptions()">
+        <span>🎯</span>
+        <span>Redemptions</span>
+      </button>
+      <button class="nav-btn" onclick="logout()">
+        <span>🚪</span>
+        <span>Logout</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ■■■ MAIN CONTAINER ■■■ -->
+<div class="container">
+  
+  <!-- Scanner Card -->
   <div class="card">
-    <div id="scanner"></div>
-    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn primary" id="startBtn">Start Camera</button>
-      <button class="btn" id="stopBtn" disabled>Stop</button>
-      <button class="btn" onclick="back()">Back</button>
+    <h3 class="card-title">
+      <span class="card-icon">📷</span>
+      QR Code Scanner
+    </h3>
+    
+    <div class="scanner-container">
+      <div id="scanner"></div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" id="startBtn">
+          <span>▶️</span>
+          <span>Start Camera</span>
+        </button>
+        <button class="btn btn-danger" id="stopBtn" disabled>
+          <span>⏹️</span>
+          <span>Stop Camera</span>
+        </button>
+      </div>
+
+      <div class="tip">
+        💡 <strong>Tip:</strong> Point your camera at the user's QR code. The UID will be detected automatically.
+      </div>
     </div>
-    <p style="margin-top:8px;">Tip: QR should contain just the user <strong>UID</strong> (plain text).</p>
   </div>
 
-  <div id="userBox" class="card">
-    <h3 style="margin:0 0 6px">User</h3>
-    <div id="userInfo"></div>
-    <div style="margin-top:10px;">
-      <button class="btn primary" onclick="goAddPoints()">Add Points</button>
-    </div>
+  <!-- User Info Card -->
+  <div id="userBox" class="card hidden">
+    <h3 class="card-title">
+      <span class="card-icon">👤</span>
+      User Information
+    </h3>
+    
+    <div id="userInfo" class="user-info-grid"></div>
+
+    <button class="btn btn-primary" style="width: 100%;" onclick="goAddPoints()">
+      <span>✨</span>
+      <span>Add Points to This User</span>
+    </button>
   </div>
 
+  <!-- Manual Entry Card -->
   <div class="card">
-    <strong>Manual fallback</strong>
-    <div style="display:flex; gap:8px; margin-top:8px;">
-      <input id="manualUid" placeholder="Paste UID here" style="flex:1; padding:8px; border:1px solid #ccc; border-radius:6px;">
-      <button class="btn" onclick="lookupManual()">Lookup</button>
+    <h3 class="card-title">
+      <span class="card-icon">⌨️</span>
+      Manual Entry
+    </h3>
+    
+    <p style="font-size: 13px; color: #718096; margin-bottom: 12px;">
+      If QR scanning isn't working, paste the UID manually
+    </p>
+
+    <div class="manual-input-group">
+      <input 
+        id="manualUid" 
+        class="manual-input" 
+        placeholder="Paste UID here (e.g., user_abc123)"
+        type="text"
+      >
+      <button class="btn btn-primary" onclick="lookupManual()">
+        <span>🔍</span>
+        <span>Lookup</span>
+      </button>
     </div>
   </div>
+
+</div>
 
 <script>
 const API_BASE = "http://localhost/SMARTRECYCLE/api";
+
 let html5QrCode = null;
 let scanning = false;
 let lastDecoded = null;
 
-// guard: require admin login
+// Admin must be logged in
 const admin = JSON.parse(localStorage.getItem("admin"));
-if (!admin) window.location.href = "login.html";
+if (!admin) {
+  alert("Please login as admin first");
+  window.location.href = "admin_login.html";
+}
 
-const statusEl = document.getElementById("status");
 const userBox = document.getElementById("userBox");
 const userInfo = document.getElementById("userInfo");
+const statusEl = document.getElementById("status");
 const startBtn = document.getElementById("startBtn");
-const stopBtn  = document.getElementById("stopBtn");
+const stopBtn = document.getElementById("stopBtn");
 
-function setStatus(msg) { statusEl.textContent = msg; }
+function setStatus(msg, type = 'ready') {
+  statusEl.textContent = msg;
+  statusEl.className = `status-badge status-${type}`;
+}
 
+/* ------------------- CAMERA ------------------- */
 async function startScanner() {
   if (scanning) return;
   try {
-    setStatus("requesting camera…");
+    setStatus("Requesting camera...", "fetching");
     html5QrCode = new Html5Qrcode("scanner");
+
     await html5QrCode.start(
       { facingMode: "environment" },
       { fps: 10, qrbox: { width: 250, height: 250 } },
       onScanSuccess,
       onScanFailure
     );
+
     scanning = true;
     startBtn.disabled = true;
     stopBtn.disabled = false;
-    setStatus("scanning…");
+    setStatus("Scanning...", "scanning");
   } catch (e) {
     console.error(e);
-    setStatus("camera error");
-    alert("Failed to start camera. On mobile, use HTTPS or allow camera permission.");
+    setStatus("Camera error", "error");
+    alert("Failed to access camera. Please check permissions.");
   }
 }
 
 async function stopScanner() {
   if (!scanning || !html5QrCode) return;
-  await html5QrCode.stop();
-  await html5QrCode.clear();
-  scanning = false;
-  startBtn.disabled = false;
-  stopBtn.disabled = true;
-  setStatus("stopped");
+  try {
+    await html5QrCode.stop();
+    await html5QrCode.clear();
+    scanning = false;
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    setStatus("Stopped", "stopped");
+  } catch (e) {
+    console.error(e);
+  }
 }
 
-function onScanFailure(err) {
-  // ignore noisy frames
-}
+function onScanFailure(err) { /* ignore */ }
 
 async function onScanSuccess(decodedText) {
   if (!decodedText) return;
-  if (decodedText === lastDecoded) return; // avoid duplicate rapid hits
+  if (decodedText === lastDecoded) return;
   lastDecoded = decodedText;
-  setStatus("scanned");
   await stopScanner();
-  fetchUserByUid(decodedText.trim());
+  fetchUser(decodedText.trim());
 }
 
-async function fetchUserByUid(uid) {
+/* -------- FETCH USER -------- */
+async function fetchUser(uid) {
+  setStatus("Fetching user...", "fetching");
+
   try {
-    setStatus("fetching user…");
     const res = await fetch(`${API_BASE}/admin/get_user_by_uid.php?uid=${encodeURIComponent(uid)}`);
     const data = await res.json();
+
     if (data.status !== "success") {
-      setStatus("user not found");
-      alert(data.message || "User not found");
-      userBox.style.display = "none";
+      setStatus("User not found", "error");
+      alert("❌ User not found. Please check the UID.");
+      userBox.classList.add("hidden");
       return;
     }
+
     renderUser(data.user);
-    // store for next page
     sessionStorage.setItem("scannedUser", JSON.stringify(data.user));
-    setStatus("ready");
-  } catch (e) {
-    console.error(e);
-    setStatus("network error");
-    alert("Network error while fetching user.");
+    setStatus("User loaded", "ready");
+  } catch (err) {
+    console.error("Fetch Error:", err);
+    setStatus("Error", "error");
+    alert("❌ Failed to fetch user. Please try again.");
   }
 }
 
 function renderUser(user) {
-  userBox.style.display = "block";
+  userBox.classList.remove("hidden");
   userInfo.innerHTML = `
-    <div><strong>Name:</strong> ${escapeHtml(user.name)}</div>
-    <div><strong>Email:</strong> ${escapeHtml(user.email)}</div>
-    <div><strong>Phone:</strong> ${escapeHtml(user.phone || "-")}</div>
-    <div><strong>UID:</strong> <code>${escapeHtml(user.uid)}</code></div>
-    <div><strong>Total Points:</strong> ${user.total_points}</div>
+    <div class="info-row">
+      <span class="info-label">Name</span>
+      <span class="info-value">${user.name}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Email</span>
+      <span class="info-value">${user.email}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Phone</span>
+      <span class="info-value">${user.phone || "-"}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">User ID</span>
+      <span class="uid-code">${user.uid}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Total Points</span>
+      <span class="points-display">✨ ${user.total_points}</span>
+    </div>
   `;
+  
+  // Scroll to user box
+  setTimeout(() => {
+    userBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 300);
+}
+
+/* -------- BUTTON ACTIONS -------- */
+function lookupManual() {
+  let uid = document.getElementById("manualUid").value.trim();
+  if (!uid) {
+    alert("⚠️ Please enter a UID");
+    return;
+  }
+  fetchUser(uid);
 }
 
 function goAddPoints() {
-  // next page will read sessionStorage.scannedUser
   window.location.href = "add_points.html";
 }
 
-function lookupManual() {
-  const uid = document.getElementById("manualUid").value.trim();
-  if (!uid) { alert("Enter UID"); return; }
-  fetchUserByUid(uid);
+function logout() {
+  if (confirm("Are you sure you want to logout?")) {
+    localStorage.removeItem("admin");
+    window.location.href = "admin_login.html";
+  }
 }
 
-function back() { window.location.href = "login.html"; }
-function logout() { localStorage.removeItem("admin"); window.location.href = "login.html"; }
+function openRedemptions() {
+  window.location.href = "redemptions.html";
+}
 
-// simple escape
-function escapeHtml(s){ return String(s).replace(/[&<>"'`=\/]/g, t=>({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;","/":"&#47;","`":"&#96;","=":"&#61;" }[t])); }
+startBtn.onclick = startScanner;
+stopBtn.onclick = stopScanner;
 
-// wire buttons
-document.getElementById("startBtn").addEventListener("click", startScanner);
-document.getElementById("stopBtn").addEventListener("click", stopScanner);
-
-// auto-start on desktop; on mobile you might prefer manual start
+// Auto-start camera
 startScanner();
 </script>
+
 </body>
 </html>

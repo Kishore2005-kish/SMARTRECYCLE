@@ -1,51 +1,319 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Dashboard</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartRecycle Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 40px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      animation: slideIn 0.6s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .welcome-text {
+      font-size: 28px;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 20px;
+      animation: fadeIn 0.8s ease-out 0.2s both;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .points-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+      animation: fadeIn 0.8s ease-out 0.4s both;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .points-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(102, 126, 234, 0.4);
+    }
+
+    .points-label {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .points-value {
+      color: white;
+      font-size: 48px;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .button-grid {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      background: white;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #2d3748;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      animation: fadeInUp 0.6s ease-out both;
+    }
+
+    .btn:nth-child(1) { animation-delay: 0.5s; }
+    .btn:nth-child(2) { animation-delay: 0.6s; }
+    .btn:nth-child(3) { animation-delay: 0.7s; }
+    .btn:nth-child(4) { animation-delay: 0.8s; }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .btn:hover {
+      transform: translateX(8px);
+      border-color: #667eea;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+    }
+
+    .btn:active {
+      transform: translateX(4px) scale(0.98);
+    }
+
+    .btn-icon {
+      font-size: 24px;
+      transition: transform 0.3s ease;
+    }
+
+    .btn:hover .btn-icon {
+      transform: scale(1.2) rotate(5deg);
+    }
+
+    .btn-logout {
+      background: linear-gradient(135deg, #f56565 0%, #c53030 100%);
+      color: white;
+      border: none;
+      justify-content: center;
+      animation-delay: 0.9s;
+    }
+
+    .btn-logout:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(245, 101, 101, 0.4);
+      background: linear-gradient(135deg, #fc8181 0%, #e53e3e 100%);
+    }
+
+    .loading {
+      display: inline-block;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 30px 20px;
+      }
+
+      .welcome-text {
+        font-size: 24px;
+      }
+
+      .points-value {
+        font-size: 40px;
+      }
+
+      .btn {
+        padding: 14px 20px;
+        font-size: 15px;
+      }
+    }
+  </style>
 </head>
 <body>
 
-<h2 id="welcome"></h2>
-<h3>Total Points: <span id="points">Loading...</span></h3>
+<div class="container">
+  <div class="header">
+    <h2 class="welcome-text" id="welcome">Welcome</h2>
+  </div>
 
-<br>
-<button onclick="goQR()">📌 View My QR</button><br><br>
-<button onclick="goHistory()">📜 View Submission History</button><br><br>
-<button onclick="logout()">🚪 Logout</button>
+  <div class="points-card">
+    <div class="points-label">Total Points</div>
+    <div class="points-value" id="points">
+      <span class="loading">...</span>
+    </div>
+  </div>
+
+  <div class="button-grid">
+    <button class="btn" onclick="goQR()">
+      <span class="btn-icon">📌</span>
+      <span>View My QR Code</span>
+    </button>
+
+    <button class="btn" onclick="goHistory()">
+      <span class="btn-icon">📜</span>
+      <span>Submission History</span>
+    </button>
+
+    <button class="btn" onclick="goRewards()">
+      <span class="btn-icon">🎁</span>
+      <span>Rewards & Redeem</span>
+    </button>
+
+    <button class="btn" onclick="goRedeemHistory()">
+      <span class="btn-icon">🏅</span>
+      <span>Redeemed Rewards</span>
+    </button>
+
+    <button class="btn btn-logout" onclick="logout()">
+      <span class="btn-icon">🚪</span>
+      <span>Logout</span>
+    </button>
+  </div>
+</div>
 
 <script>
-// ✅ 1. Get logged-in user
+// Load user from localStorage
 const user = JSON.parse(localStorage.getItem("user"));
-if (!user) {
-  window.location.href = "login.html";
-}
+if (!user) window.location.href = "login.html";
 
-// ✅ 2. Show welcome message
+// Welcome text
 document.getElementById("welcome").innerText = "Welcome, " + user.name;
 
-// ✅ 3. Fetch latest profile from backend (live points refresh)
+// Fetch latest points + updated profile
 async function loadPoints() {
-  const res = await fetch(`http://localhost/SMARTRECYCLE/api/users/get_profile.php?uid=${user.uid}`);
-  const data = await res.json();
+  try {
+    const res = await fetch(
+      `http://localhost/SMARTRECYCLE/api/users/get_profile.php?uid=${user.uid}`
+    );
 
-  console.log("Profile API:", data); // debug log (safe to remove later)
+    const data = await res.json();
+    console.log("Profile API:", data);
 
-  if (data.status === "success") {
-    const updatedUser = data.data;
-    document.getElementById("points").innerText = updatedUser.total_points;
+    if (data.status === "success") {
+      const profile = data.data;
 
-    // ✅ Update localStorage so all pages use the latest value
-    localStorage.setItem("user", JSON.stringify(updatedUser));
-  } else {
+      // Animate number change
+      animateNumber(0, profile.total_points ?? 0, 1000);
+
+      // Update the stored user while keeping other fields
+      const updatedUser = {
+        ...user,
+        total_points: profile.total_points
+      };
+
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+
+    } else {
+      document.getElementById("points").innerText = "0";
+    }
+
+  } catch (err) {
+    console.error(err);
     document.getElementById("points").innerText = "0";
   }
 }
+
+// Animate number counting up
+function animateNumber(start, end, duration) {
+  const element = document.getElementById("points");
+  const range = end - start;
+  const increment = range / (duration / 16);
+  let current = start;
+
+  const timer = setInterval(() => {
+    current += increment;
+    if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+      current = end;
+      clearInterval(timer);
+    }
+    element.innerText = Math.round(current);
+  }, 16);
+}
+
 loadPoints();
 
-// ✅ 4. Navigation buttons
+// Navigation
 function goQR() { window.location.href = "qr.html"; }
 function goHistory() { window.location.href = "history.html"; }
+function goRewards() { window.location.href = "rewards.html"; }
+function goRedeemHistory() { 
+  window.location.href = "redemption_history.html"; 
+}
+
 function logout() {
   localStorage.clear();
   window.location.href = "login.html";

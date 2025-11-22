@@ -1,59 +1,491 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>My Submission History</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submission History - SmartRecycle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            max-width: 1000px;
+            margin: 0 auto 30px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2d3748;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+            background: white;
+        }
+
+        .title-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: slideDown 0.6s ease-out 0.2s both;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeInUp 0.6s ease-out 0.4s both;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.4s ease-out both;
+        }
+
+        tbody tr:nth-child(1) { animation-delay: 0.5s; }
+        tbody tr:nth-child(2) { animation-delay: 0.6s; }
+        tbody tr:nth-child(3) { animation-delay: 0.7s; }
+        tbody tr:nth-child(4) { animation-delay: 0.8s; }
+        tbody tr:nth-child(5) { animation-delay: 0.9s; }
+
+        tbody tr:hover {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            transform: scale(1.01);
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        td {
+            padding: 16px;
+            font-size: 14px;
+            color: #2d3748;
+        }
+
+        .date-text {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: capitalize;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+            color: #667eea;
+        }
+
+        .weight-text {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .points-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            animation: fadeIn 0.6s ease-out 0.5s both;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state-text {
+            font-size: 18px;
+            color: #718096;
+            margin-bottom: 8px;
+        }
+
+        .empty-state-subtext {
+            font-size: 14px;
+            color: #a0aec0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #718096;
+            font-size: 16px;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .page-title {
+                font-size: 22px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 600px;
+            }
+
+            th, td {
+                padding: 12px 8px;
+                font-size: 13px;
+            }
+        }
+    </style>
 </head>
 <body>
 
-<h2>My Submission History</h2>
+<div class="header">
+    <button class="nav-btn" onclick="back()">
+        <span>⬅</span>
+        <span>Back to Dashboard</span>
+    </button>
 
-<table border="1" cellpadding="8" cellspacing="0">
-  <thead>
-    <tr>
-      <th>Date</th>
-      <th>Category</th>
-      <th>Weight (kg)</th>
-      <th>Points Earned</th>
-    </tr>
-  </thead>
-  <tbody id="historyBody"></tbody>
-</table>
+    <div class="title-section">
+        <div class="page-icon">📜</div>
+        <h2 class="page-title">My Submission History</h2>
+        <p class="page-subtitle">Track all your recycling contributions</p>
+    </div>
+</div>
 
-<br>
-<button onclick="back()">Back to Dashboard</button>
+<div class="container">
+    <div class="stats-grid" id="statsGrid" style="display: none;">
+        <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-value" id="totalSubmissions">0</div>
+            <div class="stat-label">Total Submissions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⚖️</div>
+            <div class="stat-value" id="totalWeight">0</div>
+            <div class="stat-label">Total Weight (kg)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✨</div>
+            <div class="stat-value" id="totalPoints">0</div>
+            <div class="stat-label">Points Earned</div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Category</th>
+                    <th>Weight (kg)</th>
+                    <th>Points Earned</th>
+                </tr>
+            </thead>
+            <tbody id="historyBody">
+                <tr>
+                    <td colspan="4">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <div class="loading-text">Loading your submission history...</div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
 
 <script>
 const user = JSON.parse(localStorage.getItem("user"));
 if (!user) window.location.href = "login.html";
 
-async function loadHistory() {
-  const res = await fetch("http://localhost/SMARTRECYCLE/api/users/get_history.php?uid=" + user.uid);
-  const data = await res.json();
-
-  if (data.status === "success") {
-    const tbody = document.getElementById("historyBody");
-    tbody.innerHTML = "";
-    if (data.data.length === 0) {
-      tbody.innerHTML = "<tr><td colspan='4'>No submissions yet</td></tr>";
-      return;
-    }
-
-    data.data.forEach(row => {
-      tbody.innerHTML += `
-        <tr>
-          <td>${new Date(row.created_at).toLocaleString()}</td>
-          <td>${row.category}</td>
-          <td>${row.weight_kg}</td>
-          <td>${row.points_awarded}</td>
-        </tr>
-      `;
-    });
-  }
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    const options = { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    };
+    return date.toLocaleDateString('en-US', options);
 }
+
+async function loadHistory() {
+    const tbody = document.getElementById("historyBody");
+    const statsGrid = document.getElementById("statsGrid");
+    
+    try {
+        const res = await fetch("http://localhost/SMARTRECYCLE/api/users/get_history.php?uid=" + user.uid);
+        const data = await res.json();
+
+        if (data.status === "success") {
+            const submissions = data.data;
+
+            if (submissions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📦</div>
+                                <div class="empty-state-text">No submissions yet</div>
+                                <div class="empty-state-subtext">Start recycling to see your history here!</div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Calculate statistics
+            const totalSubmissions = submissions.length;
+            const totalWeight = submissions.reduce((sum, row) => sum + parseFloat(row.weight_kg || 0), 0);
+            const totalPoints = submissions.reduce((sum, row) => sum + parseInt(row.points_awarded || 0), 0);
+
+            // Show stats
+            statsGrid.style.display = 'grid';
+            document.getElementById('totalSubmissions').textContent = totalSubmissions;
+            document.getElementById('totalWeight').textContent = totalWeight.toFixed(2);
+            document.getElementById('totalPoints').textContent = totalPoints;
+
+            // Clear table
+            tbody.innerHTML = "";
+
+            // Populate rows
+            submissions.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                tr.style.animationDelay = `${0.5 + index * 0.1}s`;
+                
+                tr.innerHTML = `
+                    <td>
+                        <span class="date-text">${formatDate(row.created_at)}</span>
+                    </td>
+                    <td>
+                        <span class="category-badge">${row.category}</span>
+                    </td>
+                    <td>
+                        <span class="weight-text">${parseFloat(row.weight_kg).toFixed(2)} kg</span>
+                    </td>
+                    <td>
+                        <span class="points-badge">+${row.points_awarded} pts</span>
+                    </td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+
+        } else {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">⚠️</div>
+                            <div class="empty-state-text">Failed to load history</div>
+                            <div class="empty-state-subtext">Please try again later</div>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+    } catch (err) {
+        console.error("Fetch Error:", err);
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="4">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⚠️</div>
+                        <div class="empty-state-text">Error contacting server</div>
+                        <div class="empty-state-subtext">Please check your connection and try again</div>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }
+}
+
 loadHistory();
 
 function back() {
-  window.location.href = "dashboard.html";
+    window.location.href = "dashboard.html";
 }
 </script>
 

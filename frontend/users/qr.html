@@ -1,18 +1,260 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>My QR Code</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My QR Code - SmartRecycle</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 40px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      animation: slideIn 0.6s ease-out;
+      text-align: center;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header {
+      margin-bottom: 30px;
+      animation: fadeIn 0.8s ease-out 0.2s both;
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #718096;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .qr-container {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+      animation: scaleIn 0.6s ease-out 0.4s both;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .qr-container:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(102, 126, 234, 0.25);
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    #qrcode {
+      display: inline-block;
+      padding: 16px;
+      background: white;
+      border-radius: 12px;
+    }
+
+    #qrcode img {
+      border-radius: 8px;
+      display: block;
+    }
+
+    .uid-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      animation: fadeIn 0.8s ease-out 0.6s both;
+      transition: transform 0.3s ease;
+    }
+
+    .uid-card:hover {
+      transform: scale(1.02);
+    }
+
+    .uid-label {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .uid-value {
+      color: white;
+      font-size: 18px;
+      font-weight: 600;
+      font-family: 'Courier New', monospace;
+      word-break: break-all;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .info-text {
+      color: #718096;
+      font-size: 14px;
+      margin-bottom: 24px;
+      animation: fadeIn 0.8s ease-out 0.8s both;
+    }
+
+    .btn {
+      background: white;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 32px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #2d3748;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      animation: fadeInUp 0.6s ease-out 1s both;
+      width: 100%;
+      justify-content: center;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      border-color: #667eea;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      box-shadow: 0 6px 16px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-icon {
+      font-size: 20px;
+      transition: transform 0.3s ease;
+    }
+
+    .btn:hover .btn-icon {
+      transform: translateX(-4px);
+    }
+
+    .icon-badge {
+      display: inline-block;
+      font-size: 48px;
+      margin-bottom: 16px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 30px 20px;
+      }
+
+      .title {
+        font-size: 24px;
+      }
+
+      .qr-container {
+        padding: 20px;
+      }
+
+      #qrcode {
+        padding: 12px;
+      }
+    }
+  </style>
 </head>
 <body>
 
-<h2>My QR Code</h2>
+<div class="container">
+  <div class="header">
+    <div class="icon-badge">📱</div>
+    <h2 class="title">Your QR Code</h2>
+    <p class="subtitle">Show this code at recycling centers</p>
+  </div>
 
-<div id="qrcode"></div>
-<br>
-<p>Your UID: <span id="uid"></span></p>
+  <div class="qr-container">
+    <div id="qrcode"></div>
+  </div>
 
-<button onclick="back()">Back to Dashboard</button>
+  <div class="uid-card">
+    <div class="uid-label">Your Unique ID</div>
+    <div class="uid-value" id="uid">Loading...</div>
+  </div>
+
+  <p class="info-text">💡 Present this QR code to earn points for your recycling contributions</p>
+
+  <button class="btn" onclick="back()">
+    <span class="btn-icon">←</span>
+    <span>Back to Dashboard</span>
+  </button>
+</div>
 
 <script>
 const user = JSON.parse(localStorage.getItem("user"));
@@ -22,12 +264,17 @@ if (!user) {
 
 document.getElementById("uid").innerText = user.uid;
 
-// Create QR code
-new QRCode(document.getElementById("qrcode"), {
-  text: user.uid,
-  width: 200,
-  height: 200
-});
+// Create QR code with a slight delay for animation
+setTimeout(() => {
+  new QRCode(document.getElementById("qrcode"), {
+    text: user.uid,
+    width: 200,
+    height: 200,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+}, 300);
 
 function back() {
   window.location.href = "dashboard.html";

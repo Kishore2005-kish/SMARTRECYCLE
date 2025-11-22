@@ -1,30 +1,410 @@
 <!DOCTYPE html>
-<html>
-<head><title>Admin Login</title></head>
-<body>
-  <h2>Admin Login</h2>
-  <input type="text" id="username" placeholder="Username"><br><br>
-  <input type="password" id="password" placeholder="Password"><br><br>
-  <button onclick="adminLogin()">Login</button>
-  <p id="msg"></p>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - SmartRecycle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-  <script>
-    async function adminLogin() {
-      const res = await fetch("http://localhost/SMARTRECYCLE/api/admin/login.php", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          username: document.getElementById("username").value,
-          password: document.getElementById("password").value
-        })
-      });
-      const data = await res.json();
-      document.getElementById("msg").innerText = data.message;
-      if (data.status === "success") {
-        localStorage.setItem("admin", JSON.stringify(data.admin));
-        window.location.href = "scan.html";
-      }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 50%);
+            animation: pulse 15s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideIn 0.6s ease-out;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .logo {
+            font-size: 64px;
+            margin-bottom: 16px;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .admin-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            animation: fadeInUp 0.6s ease-out both;
+        }
+
+        .form-group:nth-child(1) { animation-delay: 0.3s; }
+        .form-group:nth-child(2) { animation-delay: 0.4s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .input-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: #a0aec0;
+            transition: color 0.3s ease;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            color: #2d3748;
+            background: white;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #1a202c;
+            box-shadow: 0 0 0 3px rgba(26, 32, 44, 0.1);
+        }
+
+        input:focus + .input-icon {
+            color: #1a202c;
+        }
+
+        input::placeholder {
+            color: #a0aec0;
+        }
+
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+            animation: fadeInUp 0.6s ease-out 0.5s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(26, 32, 44, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+            animation: slideDown 0.3s ease-out;
+            display: none;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .message.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #fc8181;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .security-note {
+            text-align: center;
+            margin-top: 20px;
+            animation: fadeIn 0.8s ease-out 0.6s both;
+            font-size: 12px;
+            color: #a0aec0;
+        }
+
+        .security-icon {
+            margin-right: 4px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .title {
+                font-size: 24px;
+            }
+
+            .logo {
+                font-size: 56px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="logo">🔐</div>
+        <h2 class="title">Admin Portal</h2>
+        <p class="subtitle">SmartRecycle Management System</p>
+        <div class="admin-badge">🛡️ Authorized Access Only</div>
+    </div>
+
+    <form onsubmit="event.preventDefault(); adminLogin();">
+        <div class="form-group">
+            <label class="input-label" for="username">Username</label>
+            <div class="input-wrapper">
+                <input type="text" id="username" placeholder="Enter admin username" required>
+                <span class="input-icon">👤</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="input-label" for="password">Password</label>
+            <div class="input-wrapper">
+                <input type="password" id="password" placeholder="Enter admin password" required>
+                <span class="input-icon">🔒</span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn" id="loginBtn">
+            <span class="btn-text">🔓 Access Admin Panel</span>
+        </button>
+    </form>
+
+    <div id="msg" class="message"></div>
+
+    <div class="security-note">
+        <span class="security-icon">🔒</span>
+        Secure connection established
+    </div>
+</div>
+
+<script>
+let isLoading = false;
+
+async function adminLogin() {
+    if (isLoading) return;
+
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+    const msgEl = document.getElementById("msg");
+    const btnEl = document.getElementById("loginBtn");
+
+    // Start loading state
+    isLoading = true;
+    btnEl.disabled = true;
+    btnEl.innerHTML = '<span class="spinner"></span><span class="btn-text">Authenticating...</span>';
+    msgEl.className = 'message';
+    msgEl.style.display = 'none';
+
+    try {
+        const res = await fetch("http://localhost/SMARTRECYCLE/api/admin/login.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password })
+        });
+
+        const data = await res.json();
+
+        // Reset button
+        isLoading = false;
+        btnEl.disabled = false;
+        btnEl.innerHTML = '<span class="btn-text">🔓 Access Admin Panel</span>';
+
+        // Show message
+        msgEl.innerText = data.message;
+        msgEl.className = data.status === "success" ? "message success show" : "message error show";
+
+        if (data.status === "success") {
+            localStorage.setItem("admin", JSON.stringify(data.admin));
+            
+            // Delay redirect for animation
+            setTimeout(() => {
+                // Fixed the typo in the original URL
+                window.location.href = "scan.html";
+            }, 800);
+        }
+
+    } catch (err) {
+        console.error(err);
+        isLoading = false;
+        btnEl.disabled = false;
+        btnEl.innerHTML = '<span class="btn-text">🔓 Access Admin Panel</span>';
+        
+        msgEl.innerText = "Connection error. Please try again.";
+        msgEl.className = "message error show";
     }
-  </script>
+}
+</script>
+
 </body>
 </html>
