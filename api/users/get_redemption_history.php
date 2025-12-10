@@ -20,7 +20,7 @@ try {
                 r.id,
                 rw.name AS reward_name,
                 rw.image AS reward_image,
-                rw.cost_points AS points_spent,
+                r.points_spent,
                 r.status,
                 r.created_at
             FROM redemptions r
@@ -35,6 +35,8 @@ try {
 
     $rows = [];
     while ($row = $result->fetch_assoc()) {
+        // Trim newline bugs
+        $row['reward_image'] = trim($row['reward_image']);
         $rows[] = $row;
     }
 
@@ -42,6 +44,7 @@ try {
         "status" => "success",
         "data" => $rows
     ]);
+
 } catch (Exception $e) {
     echo json_encode([
         "status" => "error",

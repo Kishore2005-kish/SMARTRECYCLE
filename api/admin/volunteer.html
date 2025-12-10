@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteers - SmartRecycle Admin</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f7;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            background: #111827;
+            color: white;
+            padding: 16px 30px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #4f46e5;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-size: 15px;
+        }
+
+        td {
+            padding: 12px;
+            font-size: 14px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tr:hover {
+            background: #f3f4f6;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">Volunteers List</div>
+
+<div class="container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>User UID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Reason</th>
+                <th>Registered</th>
+            </tr>
+        </thead>
+        <tbody id="volunteerTable">
+            <tr><td colspan="7" class="empty">Loading volunteers...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+const BASE = "http://localhost/SMARTRECYCLE";
+
+async function loadVolunteers() {
+    const body = document.getElementById("volunteerTable");
+
+    try {
+        const res = await fetch(`${BASE}/api/admin/get_volunteers.php`);
+        const data = await res.json();
+
+        if (data.status !== "success") {
+            body.innerHTML = `<tr><td colspan='7' class='empty'>Failed to load volunteers.</td></tr>`;
+            return;
+        }
+
+        if (data.data.length === 0) {
+            body.innerHTML = `<tr><td colspan='7' class='empty'>No volunteers found.</td></tr>`;
+            return;
+        }
+
+        body.innerHTML = "";
+
+        data.data.forEach(v => {
+            body.innerHTML += `
+                <tr>
+                    <td>${v.id}</td>
+                    <td>${v.uid}</td>
+                    <td>${v.name}</td>
+                    <td>${v.email}</td>
+                    <td>${v.phone || "—"}</td>
+                    <td>${v.reason || "—"}</td>
+                    <td>${v.created_at}</td>
+                </tr>
+            `;
+        });
+
+    } catch (err) {
+        body.innerHTML = `<tr><td colspan='7' class='empty'>Server error.</td></tr>`;
+    }
+}
+
+loadVolunteers();
+</script>
+
+</body>
+</html>

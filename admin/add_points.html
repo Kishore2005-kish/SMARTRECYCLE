@@ -1,98 +1,524 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Add Points</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Points - Admin Panel</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 40px;
+      max-width: 800px;
+      margin: 0 auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      animation: slideIn 0.6s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+      animation: fadeIn 0.8s ease-out 0.2s both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .page-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1a202c;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #718096;
+    }
+
+    /* User Info Card */
+    .user-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 32px;
+      color: white;
+      animation: fadeInUp 0.6s ease-out 0.3s both;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .user-card-title {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .user-info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .user-info-row:last-child {
+      border-bottom: none;
+    }
+
+    .user-label {
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .user-value {
+      font-weight: 700;
+    }
+
+    /* Form */
+    .form-section {
+      animation: fadeInUp 0.6s ease-out 0.4s both;
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 8px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 16px;
+      color: #2d3748;
+      background: white;
+      transition: all 0.3s ease;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%234a5568' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      padding-right: 40px;
+    }
+
+    .input-hint {
+      font-size: 12px;
+      color: #718096;
+      margin-top: 6px;
+    }
+
+    /* Buttons */
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 32px;
+      animation: fadeInUp 0.6s ease-out 0.5s both;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 16px 24px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .btn:hover::before {
+      left: 100%;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 20px rgba(72, 187, 120, 0.4);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #2d3748;
+      border: 2px solid #e2e8f0;
+    }
+
+    .btn-secondary:hover {
+      border-color: #cbd5e0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Message */
+    .message {
+      margin-top: 20px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      text-align: center;
+      animation: slideDown 0.3s ease-out;
+      display: none;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    .message.error {
+      background: #fed7d7;
+      color: #742a2a;
+      border: 1px solid #fc8181;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Loading skeleton for categories */
+    .loading-skeleton {
+      height: 50px;
+      background: linear-gradient(90deg, #e2e8f0 25%, #edf2f7 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s ease-in-out infinite;
+      border-radius: 12px;
+    }
+
+    @keyframes loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 30px 20px;
+      }
+
+      .title {
+        font-size: 24px;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+    }
+  </style>
 </head>
 <body>
 
-<h2>Add Points</h2>
+<div class="container">
+  <div class="header">
+    <div class="page-icon">✨</div>
+    <h2 class="title">Add Points</h2>
+    <p class="subtitle">Record recycling submission and award points</p>
+  </div>
 
-<div id="userBox"></div>
-<br>
+  <!-- User Info Card -->
+  <div class="user-card">
+    <div class="user-card-title">👤 User Information</div>
+    <div id="userBox"></div>
+  </div>
 
-<select id="category"></select><br><br>
-<input type="number" id="weight" placeholder="Weight (kg)" step="0.1" min="0.1"><br><br>
+  <!-- Form -->
+  <div class="form-section">
+    <div class="form-group">
+      <label class="form-label" for="category">Recycling Category *</label>
+      <div id="categoryWrapper">
+        <div class="loading-skeleton"></div>
+      </div>
+      <p class="input-hint">Select the type of material being recycled</p>
+    </div>
 
-<button onclick="submitPoints()">✅ Confirm & Add Points</button>
-<p id="msg" style="color:red"></p>
-<br>
-<button onclick="back()">⬅ Cancel</button>
+    <div class="form-group">
+      <label class="form-label" for="weight">Weight (kg) *</label>
+      <input 
+        type="number" 
+        id="weight" 
+        class="form-input"
+        placeholder="Enter weight in kilograms" 
+        step="0.01" 
+        min="0.01"
+        required
+      >
+      <p class="input-hint">Minimum weight: 0.01 kg</p>
+    </div>
+
+    <div class="button-group">
+      <button class="btn btn-primary" id="submitBtn" onclick="submitPoints()">
+        <span>✅</span>
+        <span>Confirm & Add Points</span>
+      </button>
+      <button class="btn btn-secondary" onclick="back()">
+        <span>⬅</span>
+        <span>Cancel</span>
+      </button>
+    </div>
+
+    <div id="msg" class="message"></div>
+  </div>
+</div>
 
 <script>
 // ✅ Ensure admin is logged in
 const admin = JSON.parse(localStorage.getItem("admin"));
-if (!admin) window.location.href = "login.html";
+if (!admin) {
+  alert("Please login as admin first");
+  window.location.href = "admin_login.html";
+}
 
 // ✅ Ensure scanned user exists
 const user = JSON.parse(sessionStorage.getItem("scannedUser"));
-if (!user) window.location.href = "scan.html";
+if (!user) {
+  alert("No user selected. Please scan a QR code first.");
+  window.location.href = "scan.html";
+}
 
 // ✅ Show user info
 document.getElementById("userBox").innerHTML = `
-  <strong>User:</strong> ${user.name} <br>
-  <strong>Email:</strong> ${user.email} <br>
-  <strong>UID:</strong> ${user.uid} <br>
-  <strong>Current Points:</strong> ${user.total_points}
+  <div class="user-info-row">
+    <span class="user-label">Name</span>
+    <span class="user-value">${user.name}</span>
+  </div>
+  <div class="user-info-row">
+    <span class="user-label">Email</span>
+    <span class="user-value">${user.email}</span>
+  </div>
+  <div class="user-info-row">
+    <span class="user-label">User ID</span>
+    <span class="user-value">${user.uid}</span>
+  </div>
+  <div class="user-info-row">
+    <span class="user-label">Current Points</span>
+    <span class="user-value">✨ ${user.total_points || 0}</span>
+  </div>
 `;
 
 // ✅ Load trash categories
 async function loadCategories() {
-  const res = await fetch("http://localhost/SMARTRECYCLE/api/admin/get_categories.php");
-  const data = await res.json();
-  const sel = document.getElementById("category");
+  const wrapper = document.getElementById("categoryWrapper");
+  
+  try {
+    const res = await fetch("http://localhost/SMARTRECYCLE/api/admin/get_categories.php");
+    const data = await res.json();
+    
+    const select = document.createElement('select');
+    select.id = 'category';
+    select.className = 'form-select';
+    select.required = true;
 
-  sel.innerHTML = `<option value="">-- Select Category --</option>`;
-  data.forEach(c => {
-    sel.innerHTML += `<option value="${c.id}">${c.name} (${c.points_per_kg} pts/kg)</option>`;
-  });
+    select.innerHTML = `<option value="">-- Select Category --</option>`;
+    
+    if (data && data.length > 0) {
+      data.forEach(c => {
+        select.innerHTML += `<option value="${c.id}">${c.name} (${c.points_per_kg} pts/kg)</option>`;
+      });
+    } else {
+      select.innerHTML += `<option value="" disabled>No categories available</option>`;
+    }
+    
+    wrapper.innerHTML = '';
+    wrapper.appendChild(select);
+    
+  } catch (err) {
+    console.error("Failed to load categories:", err);
+    wrapper.innerHTML = '<select class="form-select" disabled><option>Failed to load categories</option></select>';
+  }
 }
+
 loadCategories();
 
 // ✅ Confirm + Add Points
 async function submitPoints() {
-  const categoryId = document.getElementById("category").value;
-  const weight = document.getElementById("weight").value;
+  const categoryEl = document.getElementById("category");
+  const weightEl = document.getElementById("weight");
+  const msgEl = document.getElementById("msg");
+  const btnEl = document.getElementById("submitBtn");
+  
+  const categoryId = categoryEl ? categoryEl.value : '';
+  const weight = weightEl.value;
 
+  // Clear previous message
+  msgEl.className = 'message';
+  msgEl.style.display = 'none';
+
+  // Validation
   if (!categoryId || !weight) {
-    alert("⚠ Please choose a category AND enter weight");
+    msgEl.innerText = "⚠️ Please select a category and enter weight";
+    msgEl.className = "message error show";
     return;
   }
 
-  const res = await fetch("http://localhost/SMARTRECYCLE/api/admin/add_submissions.php", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      admin_id: admin.id,
-      user_id: user.id,
-      category_id: categoryId,
-      weight: weight
-    })
-  });
+  if (parseFloat(weight) <= 0) {
+    msgEl.innerText = "⚠️ Weight must be greater than 0";
+    msgEl.className = "message error show";
+    return;
+  }
 
-  let data;
+  // Start loading state
+  btnEl.disabled = true;
+  btnEl.innerHTML = '<span class="spinner"></span><span>Processing...</span>';
+
   try {
-    data = await res.json();
-  } catch (e) {
-    console.error("Invalid JSON returned by backend");
-    alert("❌ Server returned invalid response");
-    return;
-  }
+    const res = await fetch("http://localhost/SMARTRECYCLE/api/admin/add_submissions.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        admin_id: admin.id,
+        user_id: user.id,
+        category_id: categoryId,
+        weight: weight
+      })
+    });
 
-  console.log("API Response:", data);
+    const data = await res.json();
+    console.log("API Response:", data);
 
-  if (data.status === "success") {
-    alert(`✅ ${data.points_awarded} points added successfully!`);
-    sessionStorage.removeItem("scannedUser"); // clear old data
-    window.location.href = "scan.html";
-  } else {
-    alert("❌ " + data.message);
+    // Reset button
+    btnEl.disabled = false;
+    btnEl.innerHTML = '<span>✅</span><span>Confirm & Add Points</span>';
+
+    if (data.status === "success") {
+      alert(`✅ Success! ${data.points_awarded} points added to ${user.name}'s account.`);
+      sessionStorage.removeItem("scannedUser");
+      window.location.href = "scan.html";
+    } else {
+      msgEl.innerText = "❌ " + (data.message || "Failed to add points");
+      msgEl.className = "message error show";
+    }
+
+  } catch (err) {
+    console.error("Submission error:", err);
+    btnEl.disabled = false;
+    btnEl.innerHTML = '<span>✅</span><span>Confirm & Add Points</span>';
+    
+    msgEl.innerText = "❌ Connection error. Please try again.";
+    msgEl.className = "message error show";
   }
 }
 
 // ✅ Back button
 function back() {
-  window.location.href = "scan.html";
+  if (confirm("Are you sure? Any unsaved data will be lost.")) {
+    window.location.href = "scan.html";
+  }
 }
 </script>
 

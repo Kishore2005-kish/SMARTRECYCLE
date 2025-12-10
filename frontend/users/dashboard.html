@@ -1,9 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SmartRecycle Dashboard</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartRecycle - Dashboard</title>
+
+  <!-- ApexCharts -->
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
   <style>
     * {
       margin: 0;
@@ -15,27 +19,37 @@
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
+      color: #1a202c;
     }
 
-    .container {
-      background: rgba(255, 255, 255, 0.95);
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* Layout wrapper */
+    .page {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: rgba(26, 32, 44, 0.96);
       backdrop-filter: blur(10px);
-      border-radius: 24px;
-      padding: 40px;
-      width: 100%;
-      max-width: 480px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-      animation: slideIn 0.6s ease-out;
+      padding: 0 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      animation: slideDown 0.4s ease-out;
     }
 
-    @keyframes slideIn {
+    @keyframes slideDown {
       from {
         opacity: 0;
-        transform: translateY(30px);
+        transform: translateY(-12px);
       }
       to {
         opacity: 1;
@@ -43,282 +57,1479 @@
       }
     }
 
-    .header {
-      text-align: center;
-      margin-bottom: 30px;
+    .nav-content {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
     }
 
-    .welcome-text {
-      font-size: 28px;
-      font-weight: 700;
-      color: #2d3748;
-      margin-bottom: 20px;
-      animation: fadeIn 0.8s ease-out 0.2s both;
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-      }
-      to {
-        opacity: 1;
-      }
-    }
-
-    .points-card {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      border-radius: 16px;
-      padding: 24px;
-      text-align: center;
-      margin-bottom: 30px;
-      box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
-      animation: fadeIn 0.8s ease-out 0.4s both;
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .points-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px rgba(102, 126, 234, 0.4);
-    }
-
-    .points-label {
-      color: rgba(255, 255, 255, 0.9);
-      font-size: 14px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 8px;
-    }
-
-    .points-value {
-      color: white;
-      font-size: 48px;
-      font-weight: 700;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    }
-
-    .button-grid {
-      display: grid;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .btn {
-      background: white;
-      border: 2px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 16px 24px;
-      font-size: 16px;
-      font-weight: 600;
-      color: #2d3748;
-      cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    .logo {
       display: flex;
       align-items: center;
-      gap: 12px;
-      text-align: left;
-      animation: fadeInUp 0.6s ease-out both;
+      gap: 10px;
+      color: #f7fafc;
     }
 
-    .btn:nth-child(1) { animation-delay: 0.5s; }
-    .btn:nth-child(2) { animation-delay: 0.6s; }
-    .btn:nth-child(3) { animation-delay: 0.7s; }
-    .btn:nth-child(4) { animation-delay: 0.8s; }
+    .logo-icon {
+      font-size: 28px;
+      animation: rotate 3s linear infinite;
+    }
 
-    @keyframes fadeInUp {
+    @keyframes rotate {
       from {
-        opacity: 0;
-        transform: translateY(20px);
+        transform: rotate(0deg);
       }
       to {
-        opacity: 1;
-        transform: translateY(0);
+        transform: rotate(360deg);
       }
     }
 
-    .btn:hover {
-      transform: translateX(8px);
-      border-color: #667eea;
-      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
-      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+    .logo-text {
+      font-weight: 700;
+      font-size: 20px;
     }
 
-    .btn:active {
-      transform: translateX(4px) scale(0.98);
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
     }
 
-    .btn-icon {
-      font-size: 24px;
-      transition: transform 0.3s ease;
+    .points-display {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 6px 16px;
+      border-radius: 999px;
+      color: #f7fafc;
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .btn:hover .btn-icon {
-      transform: scale(1.2) rotate(5deg);
+    .profile-dropdown {
+      position: relative;
     }
 
-    .btn-logout {
-      background: linear-gradient(135deg, #f56565 0%, #c53030 100%);
-      color: white;
+    .profile-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 6px 14px;
+      color: #edf2f7;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .profile-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .dropdown-arrow {
+      font-size: 11px;
+      transition: transform 0.2s ease;
+    }
+
+    .profile-dropdown.active .dropdown-arrow {
+      transform: rotate(180deg);
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      min-width: 220px;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition: all 0.18s ease-out;
+    }
+
+    .profile-dropdown.active .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-item {
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
       border: none;
+      background: #ffffff;
+      width: 100%;
+      text-align: left;
+      font-size: 14px;
+      color: #2d3748;
+      transition: background 0.15s ease;
+    }
+
+    .dropdown-item:hover {
+      background: #edf2f7;
+    }
+
+    .dropdown-item.logout {
+      color: #e53e3e;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .dropdown-item.logout:hover {
+      background: #fff5f5;
+    }
+
+    /* Main content wrapper */
+    main {
+      flex: 1;
+      padding: 24px;
+    }
+
+    .main-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Hero / summary section */
+    .hero-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 24px 24px 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      display: grid;
+      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.3fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-left-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+
+    .hero-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #ebf8ff;
+      color: #2b6cb0;
+    }
+
+    .hero-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    .hero-subtitle {
+      font-size: 13px;
+      color: #718096;
+    }
+
+    .hero-highlight {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f7fafc;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #4a5568;
+    }
+
+    .hero-highlight strong {
+      color: #2b6cb0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #a0aec0;
+    }
+
+    .stat-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    .stat-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ebf8ff;
+      color: #2b6cb0;
+      font-weight: 600;
+    }
+
+    .stat-icon-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
-      animation-delay: 0.9s;
+      font-size: 16px;
+      background: #edf2ff;
+      color: #4c51bf;
     }
 
-    .btn-logout:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(245, 101, 101, 0.4);
-      background: linear-gradient(135deg, #fc8181 0%, #e53e3e 100%);
+    .mini-caption {
+      font-size: 11px;
+      color: #a0aec0;
     }
 
-    .loading {
-      display: inline-block;
-      animation: pulse 1.5s ease-in-out infinite;
+    .hero-right {
+      border-left: 1px dashed #e2e8f0;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
     }
 
-    @keyframes pulse {
-      0%, 100% {
-        opacity: 1;
-      }
-      50% {
-        opacity: 0.5;
+    @media (max-width: 900px) {
+      .hero-right {
+        border-left: none;
+        border-top: 1px dashed #e2e8f0;
+        padding-left: 0;
+        padding-top: 16px;
       }
     }
 
-    @media (max-width: 480px) {
-      .container {
-        padding: 30px 20px;
-      }
+    .hero-right-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #4a5568;
+    }
 
-      .welcome-text {
-        font-size: 24px;
-      }
+    .hero-right-desc {
+      font-size: 12px;
+      color: #718096;
+    }
 
-      .points-value {
-        font-size: 40px;
-      }
+    .cta-row {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
-      .btn {
-        padding: 14px 20px;
-        font-size: 15px;
+    .cta-chip {
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: #4a5568;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      background: #ffffff;
+    }
+
+    .cta-chip span.icon {
+      font-size: 13px;
+    }
+
+    .cta-chip:hover {
+      background: #edf2ff;
+    }
+
+    .hero-banner {
+      margin-top: auto;
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: linear-gradient(
+        135deg,
+        rgba(102, 126, 234, 0.1),
+        rgba(118, 75, 162, 0.12)
+      );
+      border: 1px dashed rgba(102, 126, 234, 0.4);
+      font-size: 12px;
+      color: #4c51bf;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Section block */
+    .section-block {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-radius: 22px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-icon {
+      font-size: 22px;
+    }
+
+    .section-texts {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    .section-subtitle {
+      font-size: 12px;
+      color: #a0aec0;
+    }
+
+    /* Charts grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 1024px) {
+      .charts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+    }
+
+    @media (max-width: 720px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-card {
+      border-radius: 16px;
+      padding: 12px 10px 6px;
+      background: #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 260px;
+    }
+
+    .chart-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #4a5568;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chart-title span.icon {
+      font-size: 16px;
+    }
+
+    .chart-caption {
+      font-size: 11px;
+      color: #a0aec0;
+    }
+
+    .chart-body {
+      flex: 1;
+      margin-top: 4px;
+    }
+
+    /* Global summary inline cards */
+    .global-summary-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .global-summary-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .global-card {
+      border-radius: 14px;
+      background: #f7fafc;
+      padding: 10px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .global-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #a0aec0;
+      font-weight: 600;
+    }
+
+    .global-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .global-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    .global-icon {
+      font-size: 20px;
+    }
+
+    /* Ads section */
+    .ads-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 1024px) {
+      .ads-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .ads-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ad-card {
+      border-radius: 16px;
+      background: #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 210px;
+    }
+
+    .ad-badge {
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 3px 10px;
+      align-self: flex-start;
+      background: linear-gradient(135deg, #48bb78, #38a169);
+      color: #f0fff4;
+    }
+
+    .ad-image {
+      width: 100%;
+      height: 110px;
+      border-radius: 12px;
+      background: #f7fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      color: #cbd5e0;
+    }
+
+    .ad-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    .ad-description {
+      font-size: 12px;
+      color: #718096;
+      flex: 1;
+    }
+
+    .ad-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .ad-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    .ad-discount {
+      font-size: 11px;
+      font-weight: 600;
+      color: #48bb78;
+    }
+
+    .ad-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #f7fafc;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .ad-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+    }
+
+    /* Footer-ish text */
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: #e2e8f0;
+      margin-top: 4px;
+    }
+
+    /* "No data" chart message */
+    .chart-empty {
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #a0aec0;
+      text-align: center;
+      padding: 12px;
     }
   </style>
 </head>
 <body>
+<div class="page">
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <div class="logo">
+        <span class="logo-icon">♻️</span>
+        <div class="logo-text">SmartRecycle</div>
+      </div>
+      <div class="nav-right">
+        <div class="points-display">
+          <span>✨</span>
+          <span id="navPoints">0</span>
+          <span>points</span>
+        </div>
+        <div class="profile-dropdown" id="profileDropdown">
+          <button class="profile-btn" type="button" onclick="toggleDropdown()">
+            <span>👤</span>
+            <span id="userName">User</span>
+            <span class="dropdown-arrow">▼</span>
+          </button>
+          <div class="dropdown-menu">
+            <button class="dropdown-item" type="button" onclick="goQR()">
+              <span>📌</span><span>View My QR Code</span>
+            </button>
+            <button class="dropdown-item" type="button" onclick="goHistory()">
+              <span>📜</span><span>Submission History</span>
+            </button>
+            <button class="dropdown-item" type="button" onclick="goRewards()">
+              <span>🎁</span><span>Rewards & Redeem</span>
+            </button>
+            <button class="dropdown-item" type="button" onclick="goRedeemHistory()">
+              <span>🏅</span><span>Redeemed Rewards</span>
+            </button>
+            <button class="dropdown-item" onclick="window.location.href='volunteer.html'">
+    <span>🤝</span>
+    <span>Become a Volunteer</span>
+</button>
+<button class="dropdown-item" type="button" onclick="goPartners()">
+        <span>🤝</span><span>Partners</span>
+    </button>
 
-<div class="container">
-  <div class="header">
-    <h2 class="welcome-text" id="welcome">Welcome</h2>
-  </div>
 
-  <div class="points-card">
-    <div class="points-label">Total Points</div>
-    <div class="points-value" id="points">
-      <span class="loading">...</span>
+            <button class="dropdown-item logout" type="button" onclick="logout()">
+              <span>🚪</span><span>Logout</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
+  </nav>
 
-  <div class="button-grid">
-    <button class="btn" onclick="goQR()">
-      <span class="btn-icon">📌</span>
-      <span>View My QR Code</span>
-    </button>
+  <!-- MAIN CONTENT -->
+  <main>
+    <div class="main-inner">
+      <!-- HERO / SUMMARY -->
+      <section class="hero-card">
+        <div class="hero-left">
+          <div class="hero-left-header">
+            <div class="hero-title-row">
+              <div class="hero-title" id="welcome">Welcome back!</div>
+            </div>
+            <div class="hero-subtitle">
+              Track your recycling, grow your impact, and turn waste into rewards.
+            </div>
+          </div>
 
-    <button class="btn" onclick="goHistory()">
-      <span class="btn-icon">📜</span>
-      <span>Submission History</span>
-    </button>
+          <div class="hero-highlight">
+            <span>🔥</span>
+            <span>
+              You’ve turned <strong><span id="totalWeightHero">0 kg</span></strong> of waste into impact.
+              Keep it going!
+            </span>
+          </div>
 
-    <button class="btn" onclick="goRewards()">
-      <span class="btn-icon">🎁</span>
-      <span>Rewards & Redeem</span>
-    </button>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Points</div>
+              <div class="stat-main-row">
+                <div class="stat-value" id="totalPoints">0</div>
+                <div class="stat-icon-badge">✨</div>
+              </div>
+              <div class="mini-caption">Redeem them for eco rewards</div>
+            </div>
 
-    <button class="btn" onclick="goRedeemHistory()">
-      <span class="btn-icon">🏅</span>
-      <span>Redeemed Rewards</span>
-    </button>
+            <div class="stat-card">
+              <div class="stat-label">Submissions</div>
+              <div class="stat-main-row">
+                <div class="stat-value" id="totalSubmissions">0</div>
+                <span class="stat-tag">Activity</span>
+              </div>
+              <div class="mini-caption">Every drop-off counts</div>
+            </div>
 
-    <button class="btn btn-logout" onclick="logout()">
-      <span class="btn-icon">🚪</span>
-      <span>Logout</span>
-    </button>
-  </div>
+            <div class="stat-card">
+              <div class="stat-label">Total Recycled</div>
+              <div class="stat-main-row">
+                <div class="stat-value" id="totalWeight">0 kg</div>
+                <div class="stat-icon-badge">⚖️</div>
+              </div>
+              <div class="mini-caption">Personal environmental footprint</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div>
+            <div class="hero-right-title">Quick links</div>
+            <div class="hero-right-desc">
+              Jump straight into your most-used actions.
+            </div>
+            <div class="cta-row">
+              <button class="cta-chip" type="button" onclick="goHistory()">
+                <span class="icon">📜</span>
+                <span>View submissions</span>
+              </button>
+              <button class="cta-chip" type="button" onclick="goRewards()">
+                <span class="icon">🎁</span>
+                <span>Browse rewards</span>
+              </button>
+              <button class="cta-chip" type="button" onclick="goQR()">
+                <span class="icon">📌</span>
+                <span>Show QR at kiosk</span>
+              </button>
+            </div>
+          </div>
+          <div class="hero-banner">
+            <span>🌱</span>
+            <span>
+              Tip: Submitting regularly increases your streak and unlocks bonus point multipliers.
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- USER ANALYTICS SECTION -->
+      <section class="section-block">
+        <div class="section-header">
+          <div class="section-title-row">
+            <span class="section-icon">📊</span>
+            <div class="section-texts">
+              <div class="section-title">Your Recycling Analytics</div>
+              <div class="section-subtitle">
+                Understand your habits by category, daily activity, and monthly volume.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">
+              <span class="icon">🔄</span>
+              <span>Category Distribution</span>
+            </div>
+            <div class="chart-caption">How your recycled weight is split by material.</div>
+            <div class="chart-body" id="categoryChart"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-title">
+              <span class="icon">📈</span>
+              <span>Daily Trend</span>
+            </div>
+            <div class="chart-caption">Day-by-day recycled weight (recent days).</div>
+            <div class="chart-body" id="dailyChart"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-title">
+              <span class="icon">📊</span>
+              <span>Monthly Overview</span>
+            </div>
+            <div class="chart-caption">Your total recycled per month.</div>
+            <div class="chart-body" id="monthlyChart"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GLOBAL IMPACT SECTION -->
+      <section class="section-block">
+        <div class="section-header">
+          <div class="section-title-row">
+            <span class="section-icon">🌍</span>
+            <div class="section-texts">
+              <div class="section-title">Global Recycling Impact</div>
+              <div class="section-subtitle">
+                See how the whole SmartRecycle community is performing.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="global-summary-row">
+          <div class="global-card">
+            <div class="global-label">Community recycled</div>
+            <div class="global-main">
+              <div class="global-value" id="globalTotalWeight">0 kg</div>
+              <div class="global-icon">🌐</div>
+            </div>
+          </div>
+          <div class="global-card">
+            <div class="global-label">Total submissions</div>
+            <div class="global-main">
+              <div class="global-value" id="globalTotalSubmissions">0</div>
+              <div class="global-icon">📦</div>
+            </div>
+          </div>
+          <div class="global-card">
+            <div class="global-label">Active users</div>
+            <div class="global-main">
+              <div class="global-value" id="globalTotalUsers">0</div>
+              <div class="global-icon">👥</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-grid" style="margin-top: 14px;">
+          <div class="chart-card">
+            <div class="chart-title">
+              <span class="icon">🔄</span>
+              <span>Global Category Mix</span>
+            </div>
+            <div class="chart-caption">What the entire community is mostly recycling.</div>
+            <div class="chart-body" id="globalCategoryChart"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-title">
+              <span class="icon">📈</span>
+              <span>Global Daily Trend</span>
+            </div>
+            <div class="chart-caption">Combined daily recycled weight.</div>
+            <div class="chart-body" id="globalDailyChart"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-title">
+              <span class="icon">📊</span>
+              <span>Global Monthly Overview</span>
+            </div>
+            <div class="chart-caption">Total community recycled by month.</div>
+            <div class="chart-body" id="globalMonthlyChart"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADVERTISEMENT / ECO PRODUCTS SECTION -->
+      <section class="section-block">
+        <div class="section-header">
+          <div class="section-title-row">
+            <span class="section-icon">🛍️</span>
+            <div class="section-texts">
+              <div class="section-title">Eco-Friendly Products</div>
+              <div class="section-subtitle">
+                Suggested partner products your points can help discount.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ads-grid">
+          <div class="ad-card">
+            <div class="ad-badge">Solar Product</div>
+            <div class="ad-image">☀️</div>
+            <div class="ad-title">Solar Panel Kit</div>
+            <div class="ad-description">
+              200W home solar kit with panels, charge controller, and cables. Ideal for balconies or rooftops.
+            </div>
+            <div class="ad-footer">
+              <div>
+                <div class="ad-price">$249.99</div>
+                <div class="ad-discount">Save 15% using points</div>
+              </div>
+              <button class="ad-btn" type="button" onclick="viewProduct('solar-panel')">
+                View <span>↗</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="ad-card">
+            <div class="ad-badge">Eco-Friendly</div>
+            <div class="ad-image">♻️</div>
+            <div class="ad-title">Reusable Water Bottle</div>
+            <div class="ad-description">
+              Double-wall stainless bottle that keeps drinks cold 24h and hot 12h. Ditch single-use plastics.
+            </div>
+            <div class="ad-footer">
+              <div>
+                <div class="ad-price">$29.99</div>
+                <div class="ad-discount">Save 10% using points</div>
+              </div>
+              <button class="ad-btn" type="button" onclick="viewProduct('water-bottle')">
+                View <span>↗</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="ad-card">
+            <div class="ad-badge">Solar Product</div>
+            <div class="ad-image">🔦</div>
+            <div class="ad-title">Solar Powered Flashlight</div>
+            <div class="ad-description">
+              Rugged emergency flashlight with integrated solar charging. Great for camping and outages.
+            </div>
+            <div class="ad-footer">
+              <div>
+                <div class="ad-price">$39.99</div>
+                <div class="ad-discount">Save 20% using points</div>
+              </div>
+              <button class="ad-btn" type="button" onclick="viewProduct('solar-flashlight')">
+                View <span>↗</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="ad-card">
+            <div class="ad-badge">Eco-Friendly</div>
+            <div class="ad-image">🛍️</div>
+            <div class="ad-title">Reusable Shopping Bags</div>
+            <div class="ad-description">
+              Pack of 5 foldable grocery bags made from recycled fabric. Strong, compact, and washable.
+            </div>
+            <div class="ad-footer">
+              <div>
+                <div class="ad-price">$19.99</div>
+                <div class="ad-discount">Save 25% using points</div>
+              </div>
+              <button class="ad-btn" type="button" onclick="viewProduct('shopping-bags')">
+                View <span>↗</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer-note">
+        SmartRecycle · Turning habits into impact.
+      </div>
+    </div>
+  </main>
 </div>
 
 <script>
-// Load user from localStorage
-const user = JSON.parse(localStorage.getItem("user"));
-if (!user) window.location.href = "login.html";
-
-// Welcome text
-document.getElementById("welcome").innerText = "Welcome, " + user.name;
-
-// Fetch latest points + updated profile
-async function loadPoints() {
-  try {
-    const res = await fetch(
-      `http://localhost/SMARTRECYCLE/api/users/get_profile.php?uid=${user.uid}`
-    );
-
-    const data = await res.json();
-    console.log("Profile API:", data);
-
-    if (data.status === "success") {
-      const profile = data.data;
-
-      // Animate number change
-      animateNumber(0, profile.total_points ?? 0, 1000);
-
-      // Update the stored user while keeping other fields
-      const updatedUser = {
-        ...user,
-        total_points: profile.total_points
-      };
-
-      localStorage.setItem("user", JSON.stringify(updatedUser));
-
-    } else {
-      document.getElementById("points").innerText = "0";
-    }
-
-  } catch (err) {
-    console.error(err);
-    document.getElementById("points").innerText = "0";
+  // ========= AUTH + BASIC SETUP =========
+  const user = JSON.parse(localStorage.getItem('user'));
+  if (!user) {
+    window.location.href = 'login.html';
   }
-}
 
-// Animate number counting up
-function animateNumber(start, end, duration) {
-  const element = document.getElementById("points");
-  const range = end - start;
-  const increment = range / (duration / 16);
-  let current = start;
+  document.addEventListener('DOMContentLoaded', () => {
+    // Display user name
+    document.getElementById('userName').innerText = user.name || 'User';
+    document.getElementById('welcome').innerText = `Welcome back, ${user.name || 'recycler'}!`;
 
-  const timer = setInterval(() => {
-    current += increment;
-    if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
-      current = end;
-      clearInterval(timer);
+    // Dropdown outside click
+    document.addEventListener('click', (e) => {
+      const dropdown = document.getElementById('profileDropdown');
+      if (!dropdown.contains(e.target)) {
+        dropdown.classList.remove('active');
+      }
+    });
+
+    loadPoints();
+    loadStats();
+    loadGlobalStats();
+  });
+
+  function toggleDropdown() {
+    document.getElementById('profileDropdown').classList.toggle('active');
+  }
+
+  // ========= POINTS + PROFILE =========
+  async function loadPoints() {
+    try {
+      const res = await fetch(
+        `http://localhost/SMARTRECYCLE/api/users/get_profile.php?uid=${user.uid}`
+      );
+      const data = await res.json();
+
+      if (data.status === 'success') {
+        const profile = data.data;
+        const points = profile.total_points || 0;
+
+        document.getElementById('navPoints').innerText = points;
+        document.getElementById('totalPoints').innerText = points;
+
+        // Update localStorage cached user
+        localStorage.setItem(
+          'user',
+          JSON.stringify({
+            ...user,
+            total_points: points,
+          })
+        );
+      }
+    } catch (err) {
+      console.error('Error loading points:', err);
     }
-    element.innerText = Math.round(current);
-  }, 16);
-}
+  }
 
-loadPoints();
+  // ========= USER STATS & CHARTS =========
+  async function loadStats() {
+    try {
+      const res = await fetch(
+        `http://localhost/SMARTRECYCLE/api/users/get_stats.php?uid=${user.uid}`
+      );
+      const data = await res.json();
+      console.log('User stats:', data);
 
-// Navigation
-function goQR() { window.location.href = "qr.html"; }
-function goHistory() { window.location.href = "history.html"; }
-function goRewards() { window.location.href = "rewards.html"; }
-function goRedeemHistory() { 
-  window.location.href = "redemption_history.html"; 
-}
+      if (data.status === 'success') {
+        if (data.summary) {
+          const totalSubs = data.summary.total_submissions || 0;
+          const totalWeight = parseFloat(data.summary.total_weight || 0) || 0;
 
-function logout() {
-  localStorage.clear();
-  window.location.href = "login.html";
-}
+          document.getElementById('totalSubmissions').innerText = totalSubs;
+          document.getElementById('totalWeight').innerText = `${totalWeight.toFixed(2)} kg`;
+          document.getElementById('totalWeightHero').innerText = `${totalWeight.toFixed(2)} kg`;
+        }
+
+        renderCategoryChart(data.category || []);
+        renderDailyChart(data.daily || []);
+        renderMonthlyChart(data.monthly || []);
+      } else {
+        renderCategoryChart([]);
+        renderDailyChart([]);
+        renderMonthlyChart([]);
+      }
+    } catch (err) {
+      console.error('Stats error:', err);
+      renderCategoryChart([]);
+      renderDailyChart([]);
+      renderMonthlyChart([]);
+    }
+  }
+
+  // CATEGORY PIE CHART (USER)
+  function renderCategoryChart(rows) {
+    const container = document.querySelector('#categoryChart');
+    if (!rows || rows.length === 0) {
+      container.innerHTML =
+        '<div class="chart-empty">No category data yet. Submit some recyclables to see this chart.</div>';
+      return;
+    }
+
+    container.innerHTML = ''; // clear
+
+    const labels = rows.map((r) => r.name);
+    const values = rows.map((r) => parseFloat(r.total_kg || 0));
+
+    const options = {
+      series: values,
+      chart: {
+        type: 'donut',
+        height: 230,
+        toolbar: { show: false },
+        animations: { enabled: true, speed: 700 },
+      },
+      labels,
+      legend: {
+        position: 'bottom',
+        fontSize: '11px',
+      },
+      colors: ['#667eea', '#764ba2', '#48bb78', '#f6ad55', '#fc8181'],
+      plotOptions: {
+        pie: {
+          donut: {
+            size: '65%',
+          },
+        },
+      },
+      tooltip: {
+        y: {
+          formatter(val) {
+            return `${val.toFixed(2)} kg`;
+          },
+        },
+      },
+    };
+
+    new ApexCharts(container, options).render();
+  }
+
+  // DAILY LINE CHART (USER)
+  function renderDailyChart(rows) {
+    const container = document.querySelector('#dailyChart');
+    if (!rows || rows.length === 0) {
+      container.innerHTML =
+        '<div class="chart-empty">No recent daily activity yet. Once you recycle on different days, this fills up.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+
+    const days = rows.map((r) => r.day);
+    const values = rows.map((r) => parseFloat(r.total_kg || 0));
+
+    const options = {
+      series: [
+        {
+          name: 'Weight (kg)',
+          data: values,
+        },
+      ],
+      chart: {
+        type: 'area',
+        height: 230,
+        toolbar: { show: false },
+        animations: { enabled: true, speed: 700 },
+      },
+      dataLabels: { enabled: false },
+      stroke: {
+        curve: 'smooth',
+        width: 3,
+      },
+      fill: {
+        type: 'gradient',
+        gradient: {
+          shadeIntensity: 1,
+          opacityFrom: 0.7,
+          opacityTo: 0.2,
+        },
+      },
+      colors: ['#667eea'],
+      xaxis: {
+        categories: days,
+        labels: {
+          rotate: -45,
+          style: { fontSize: '10px' },
+        },
+      },
+      yaxis: {
+        labels: {
+          formatter(val) {
+            return val.toFixed(1);
+          },
+          style: { fontSize: '10px' },
+        },
+      },
+      tooltip: {
+        y: {
+          formatter(val) {
+            return `${val.toFixed(2)} kg`;
+          },
+        },
+      },
+      grid: {
+        borderColor: '#e2e8f0',
+      },
+    };
+
+    new ApexCharts(container, options).render();
+  }
+
+  // MONTHLY BAR CHART (USER)
+  function renderMonthlyChart(rows) {
+    const container = document.querySelector('#monthlyChart');
+    if (!rows || rows.length === 0) {
+      container.innerHTML =
+        '<div class="chart-empty">No monthly data yet. Once you have activity across months, this will show trends.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+
+    const months = rows.map((r) => r.month);
+    const values = rows.map((r) => parseFloat(r.total_kg || 0));
+
+    const options = {
+      series: [
+        {
+          name: 'Weight (kg)',
+          data: values,
+        },
+      ],
+      chart: {
+        type: 'bar',
+        height: 230,
+        toolbar: { show: false },
+        animations: { enabled: true, speed: 700 },
+      },
+      plotOptions: {
+        bar: {
+          borderRadius: 6,
+          columnWidth: '55%',
+        },
+      },
+      dataLabels: { enabled: false },
+      colors: ['#764ba2'],
+      xaxis: {
+        categories: months,
+        labels: { style: { fontSize: '10px' } },
+      },
+      yaxis: {
+        labels: {
+          formatter(val) {
+            return val.toFixed(1);
+          },
+          style: { fontSize: '10px' },
+        },
+      },
+      tooltip: {
+        y: {
+          formatter(val) {
+            return `${val.toFixed(2)} kg`;
+          },
+        },
+      },
+      grid: { borderColor: '#e2e8f0' },
+    };
+
+    new ApexCharts(container, options).render();
+  }
+
+  // ========= GLOBAL STATS & CHARTS =========
+  async function loadGlobalStats() {
+    try {
+      const res = await fetch(
+        'http://localhost/SMARTRECYCLE/api/users/get_global_stats.php'
+      );
+      const data = await res.json();
+      console.log('Global stats:', data);
+
+      if (data.status === 'success') {
+        if (data.summary) {
+          const totalSubs = data.summary.total_submissions || 0;
+          const totalUsers = data.summary.total_users || 0;
+          const totalKg = parseFloat(data.summary.total_kg || 0) || 0;
+
+          document.getElementById('globalTotalSubmissions').innerText = totalSubs;
+          document.getElementById('globalTotalUsers').innerText = totalUsers;
+          document.getElementById('globalTotalWeight').innerText = `${totalKg.toFixed(
+            2
+          )} kg`;
+        }
+
+        renderGlobalCategoryChart(data.category || []);
+        renderGlobalDailyChart(data.daily || []);
+        renderGlobalMonthlyChart(data.monthly || []);
+      } else {
+        renderGlobalCategoryChart([]);
+        renderGlobalDailyChart([]);
+        renderGlobalMonthlyChart([]);
+      }
+    } catch (err) {
+      console.error('Global stats error:', err);
+      renderGlobalCategoryChart([]);
+      renderGlobalDailyChart([]);
+      renderGlobalMonthlyChart([]);
+    }
+  }
+
+  function renderGlobalCategoryChart(rows) {
+    const container = document.querySelector('#globalCategoryChart');
+    if (!rows || rows.length === 0) {
+      container.innerHTML =
+        '<div class="chart-empty">No global data yet. You might be one of the first users.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+
+    const labels = rows.map((r) => r.name);
+    const values = rows.map((r) => parseFloat(r.total_kg || 0));
+
+    const options = {
+      series: values,
+      chart: {
+        type: 'donut',
+        height: 230,
+        toolbar: { show: false },
+      },
+      labels,
+      colors: ['#667eea', '#764ba2', '#48bb78', '#f6ad55', '#fc8181'],
+      legend: {
+        position: 'bottom',
+        fontSize: '11px',
+      },
+      plotOptions: {
+        pie: {
+          donut: {
+            size: '65%',
+          },
+        },
+      },
+      tooltip: {
+        y: {
+          formatter(val) {
+            return `${val.toFixed(2)} kg`;
+          },
+        },
+      },
+    };
+
+    new ApexCharts(container, options).render();
+  }
+
+  function renderGlobalDailyChart(rows) {
+    const container = document.querySelector('#globalDailyChart');
+    if (!rows || rows.length === 0) {
+      container.innerHTML =
+        '<div class="chart-empty">No recorded global daily activity yet.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+
+    const days = rows.map((r) => r.day);
+    const values = rows.map((r) => parseFloat(r.total_kg || 0));
+
+    const options = {
+      series: [
+        {
+          name: 'Global Weight (kg)',
+          data: values,
+        },
+      ],
+      chart: {
+        type: 'area',
+        height: 230,
+        toolbar: { show: false },
+      },
+      dataLabels: { enabled: false },
+      stroke: {
+        curve: 'smooth',
+        width: 3,
+      },
+      colors: ['#48bb78'],
+      xaxis: {
+        categories: days,
+        labels: { rotate: -45, style: { fontSize: '10px' } },
+      },
+      yaxis: {
+        labels: {
+          formatter(val) {
+            return val.toFixed(1);
+          },
+          style: { fontSize: '10px' },
+        },
+      },
+      tooltip: {
+        y: {
+          formatter(val) {
+            return `${val.toFixed(2)} kg`;
+          },
+        },
+      },
+      grid: { borderColor: '#e2e8f0' },
+    };
+
+    new ApexCharts(container, options).render();
+  }
+
+  function renderGlobalMonthlyChart(rows) {
+    const container = document.querySelector('#globalMonthlyChart');
+    if (!rows || rows.length === 0) {
+      container.innerHTML =
+        '<div class="chart-empty">No global monthly aggregation available yet.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+
+    const months = rows.map((r) => r.month);
+    const values = rows.map((r) => parseFloat(r.total_kg || 0));
+
+    const options = {
+      series: [
+        {
+          name: 'Global Weight (kg)',
+          data: values,
+        },
+      ],
+      chart: {
+        type: 'bar',
+        height: 230,
+        toolbar: { show: false },
+      },
+      plotOptions: {
+        bar: {
+          borderRadius: 6,
+          columnWidth: '55%',
+        },
+      },
+      dataLabels: { enabled: false },
+      colors: ['#f6ad55'],
+      xaxis: {
+        categories: months,
+        labels: { style: { fontSize: '10px' } },
+      },
+      yaxis: {
+        labels: {
+          formatter(val) {
+            return val.toFixed(1);
+          },
+          style: { fontSize: '10px' },
+        },
+      },
+      tooltip: {
+        y: {
+          formatter(val) {
+            return `${val.toFixed(2)} kg`;
+          },
+        },
+      },
+      grid: { borderColor: '#e2e8f0' },
+    };
+
+    new ApexCharts(container, options).render();
+  }
+
+  // ========= ADS =========
+  function viewProduct(productId) {
+    alert(
+      `Viewing product: ${productId}\n\nIn a production app, this would redirect to a detailed product page or partner link.`
+    );
+  }
+
+  // ========= NAVIGATION =========
+  function goQR() {
+    window.location.href = 'qr.html';
+  }
+  function goHistory() {
+    window.location.href = 'history.html';
+  }
+  function goRewards() {
+    window.location.href = 'rewards.html';
+  }
+  function goRedeemHistory() {
+    window.location.href = 'redemption_history.html';
+  }
+  function goPartners() {
+    window.location.href = 'partners.html';
+  }
+
+  function logout() {
+    if (confirm('Are you sure you want to logout?')) {
+      localStorage.clear();
+      window.location.href = 'login.html';
+    }
+  }
 </script>
-
 </body>
 </html>

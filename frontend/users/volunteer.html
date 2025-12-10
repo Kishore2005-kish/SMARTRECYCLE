@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Become a Volunteer - SmartRecycle</title>
+
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        min-height: 100vh;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .container {
+        background: white;
+        padding: 30px;
+        width: 100%;
+        max-width: 450px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        animation: fadeIn .6s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from {opacity:0; transform: translateY(15px);}
+        to {opacity:1; transform: translateY(0);}
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 26px;
+        color: #2d3748;
+    }
+
+    label { font-weight: 600; margin-top: 12px; display:block; }
+
+    input, textarea {
+        width: 100%;
+        padding: 12px;
+        margin-top: 5px;
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        font-size: 15px;
+        outline: none;
+    }
+
+    textarea { height: 100px; resize: none; }
+
+    button {
+        width: 100%;
+        margin-top: 20px;
+        background: #667eea;
+        border: none;
+        padding: 14px;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    button:hover { background: #5567d9; }
+
+    .msg {
+        margin-top: 20px;
+        padding: 12px;
+        border-radius: 8px;
+        text-align: center;
+        font-weight: 600;
+        display: none;
+    }
+
+    .success { background: #c6f6d5; color: #22543d; }
+    .error { background: #fed7d7; color: #742a2a; }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Become a Volunteer 🤝</h2>
+
+    <label>Your Name</label>
+    <input type="text" id="name" placeholder="Enter your name">
+
+    <label>Email</label>
+    <input type="email" id="email" placeholder="Enter your email">
+
+    <label>Phone</label>
+    <input type="text" id="phone" placeholder="Enter your phone number">
+
+    <label>Why do you want to volunteer?</label>
+    <textarea id="reason" placeholder="Write your reason..."></textarea>
+
+    <button onclick="submitForm()">Submit Application</button>
+
+    <div id="msg" class="msg"></div>
+</div>
+
+<script>
+const API = "http://localhost/SMARTRECYCLE/api/users/add_volunteer.php";
+const user = JSON.parse(localStorage.getItem("user"));
+if (!user) window.location.href = "login.html";
+
+function showMessage(type, text) {
+    const msg = document.getElementById("msg");
+    msg.className = "msg " + type;
+    msg.innerText = text;
+    msg.style.display = "block";
+}
+
+async function submitForm() {
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const reason = document.getElementById("reason").value.trim();
+
+    if (!name || !email || !phone || !reason) {
+        showMessage("error", "All fields are required!");
+        return;
+    }
+
+    const payload = {
+        uid: user.uid,
+        name, email, phone, reason
+    };
+
+    try {
+        const res = await fetch(API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (data.status === "success") {
+            showMessage("success", "You are now a volunteer! ❤️");
+        } else {
+            showMessage("error", data.message);
+        }
+
+    } catch (err) {
+        console.error(err);
+        showMessage("error", "Server error");
+    }
+}
+</script>
+
+</body>
+</html>
